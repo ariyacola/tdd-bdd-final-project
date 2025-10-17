@@ -1,22 +1,22 @@
 Feature: The product store service back-end
-    As a Product Store Owner
-    I need a RESTful catalog service
-    So that I can keep track of all my products
+  As a Product Store Owner
+  I need a RESTful catalog service
+  So that I can keep track of all my products
 
-Background:
+  Background:
     Given the following products
-        | name       | description     | price   | available | category   |
-        | Hat        | A red fedora    | 59.95   | True      | CLOTHS     |
-        | Shoes      | Blue shoes      | 120.50  | False     | CLOTHS     |
-        | Big Mac    | 1/4 lb burger   | 5.99    | True      | FOOD       |
-        | Sheets     | Full bed sheets | 87.00   | True      | HOUSEWARES |
+      | name    | description     | price | available | category   |
+      | Hat     | A red fedora    | 59.95 | True      | CLOTHS     |
+      | Shoes   | Blue shoes      | 120.50| False     | CLOTHS     |
+      | Big Mac | 1/4 lb burger   | 5.99  | True      | FOOD       |
+      | Sheets  | Full bed sheets | 87.00 | True      | HOUSEWARES |
 
-Scenario: The server is running
+  Scenario: The server is running
     When I visit the "Home Page"
     Then I should see "Product Catalog Administration" in the title
     And I should not see "404 Not Found"
 
-Scenario: Create a Product
+  Scenario: Create a Product
     When I visit the "Home Page"
     And I set the "Name" to "Hammer"
     And I set the "Description" to "Claw hammer"
@@ -38,3 +38,59 @@ Scenario: Create a Product
     And I should see "True" in the "Available" dropdown
     And I should see "Tools" in the "Category" dropdown
     And I should see "34.95" in the "Price" field
+
+  Scenario: Read a Product
+    When I copy the "Id" field
+    And I press the "Clear" button
+    Then the "Id" field should be empty
+    When I paste the "Id" field
+    And I press the "Retrieve" button
+    Then I should see the message "Success"
+
+  Scenario: Update a Product
+    When I set the "Name" to "Hat"
+    And I press the "Search" button
+    And I select the first product in the list
+    And I set the "Description" to "Stylish red hat"
+    And I press the "Update" button
+    Then I should see the message "Success"
+    And I should see "Stylish red hat" in the "Description" field
+
+  Scenario: Delete a Product
+    When I set the "Name" to "Shoes"
+    And I press the "Search" button
+    And I select the first product in the list
+    And I press the "Delete" button
+    Then I should see the message "Product deleted"
+
+  Scenario: List all Products
+    When I press the "List" button
+    Then I should see the following products
+      | name    |
+      | Hat     |
+      | Big Mac |
+      | Sheets  |
+
+  Scenario: Search by Category
+    When I select "CLOTHS" in the "Category" dropdown
+    And I press the "Search" button
+    Then I should see the following products
+      | name  |
+      | Hat   |
+      | Shoes |
+
+  Scenario: Search by Availability
+    When I select "True" in the "Available" dropdown
+    And I press the "Search" button
+    Then I should see the following products
+      | name    |
+      | Hat     |
+      | Big Mac |
+      | Sheets  |
+
+  Scenario: Search by Name
+    When I set the "Name" to "Sheets"
+    And I press the "Search" button
+    Then I should see the following products
+      | name   |
+      | Sheets |
